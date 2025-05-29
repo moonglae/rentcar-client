@@ -1,7 +1,10 @@
 const API_BASE = "https://rentcar-server-jdd4.onrender.com/api";
 
-export const getBookings = async (userId) => {
-  const res = await fetch(`${API_BASE}/bookings?userId=${userId}`);
+export const getBookings = async (userId, startDate, endDate) => {
+  let url = `${API_BASE}/bookings?userId=${userId}`;
+  if (startDate) url += `&startDate=${startDate}`;
+  if (endDate) url += `&endDate=${endDate}`;
+  const res = await fetch(url);
   return await res.json();
 };
 
