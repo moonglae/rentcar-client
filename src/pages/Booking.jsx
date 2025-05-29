@@ -5,17 +5,24 @@ import { getBookings } from '../api';
 export default function Booking() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
+  const [filter, setFilter] = useState({ startDate: '', endDate: '' });
+
+  const fetchBookings = async () => {
+    if (user) {
+      const bookingsData = await getBookings(user.uid, filter.startDate, filter.endDate);
+      setBookings(bookingsData);
+    }
+  };
 
   useEffect(() => {
-    if (user) {
-      // Отримати бронювання користувача через API
-      const fetchBookings = async () => {
-        const bookingsData = await getBookings(user.uid);
-        setBookings(bookingsData);
-      };
-      fetchBookings();
-    }
+    fetchBookings();
+    // eslint-disable-next-line
   }, [user]);
+
+  const handleFilter = (e) => {
+    e.preventDefault();
+    fetchBookings();
+  };
 
   const formatDate = (str) => {
     if (!str) return '—';
@@ -26,6 +33,26 @@ export default function Booking() {
   return (
     <main>
       <h2>Ваші бронювання</h2>
+      <form style={{marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center'}} onSubmit={handleFilter}>
+        <label>
+          З:
+          <input
+            type="date"
+            value={filter.startDate}
+            onChange={e => setFilter(f => ({ ...f, startDate: e.target.value }))}
+          />
+        </label>
+        <label>
+          По:
+          <input
+            type="date"
+            value={filter.endDate}
+            onChange={e => setFilter(f => ({ ...f, endDate: e.target.value }))}
+          />
+        </label>
+        <button type="submit">Фільтрувати</button>
+        <button type="button" onClick={() => { setFilter({startDate:'', endDate:''}); fetchBookings(); }}>Скинути</button>
+      </form>
       <ul>
         {bookings.map((item, idx) => (
           <li key={idx}>
